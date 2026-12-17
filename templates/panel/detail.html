@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ claim.code }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'panel' %}">&larr; Volver al panel</a></p>
+<header class="case-head">
+  <div>
+    <p class="case-code">{{ claim.code }}</p>
+    <h1>{{ claim.title }}</h1>
+    <p class="muted">{{ claim.apartment }} &middot; {{ claim.category }}</p>
+  </div>
+  <div class="head-badges">
+    <span class="badge badge-{{ claim.urgency|lower }}">Urgencia {{ claim.get_urgency_display|lower }}</span>
+    <span class="status status-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+  </div>
+</header>
+
+<div class="two-col">
+<section>
+  <dl class="facts">
+    <div><dt>Propietario</dt><dd>{{ claim.owner.full_name }}</dd></div>
+    <div><dt>Contacto</dt><dd>{{ claim.owner.phone|default:"-" }}{% if claim.owner.email %}<br>{{ claim.owner.email }}{% endif %}</dd></div>
+    <div><dt>Responsable</dt><dd>{{ claim.assigned_to|default:"Sin asignar" }}</dd></div>
+    <div><dt>Respuesta antes de</dt><dd>{{ claim.due_at|date:"j M Y, g:i a" }}{% if claim.is_overdue %} <strong class="late">(vencido)</strong>{% endif %}</dd></div>
+    <div><dt>Garantía</dt><dd>{% if claim.in_warranty %}Dentro del plazo{% else %}<strong class="late">Plazo vencido</strong>{% endif %}</dd></div>
+    {% if rating %}<div><dt>Calificación del propietario</dt><dd>{{ rating.score }}/5{% if rating.comment %}<br><small>{{ rating.comment }}</small>{% endif %}</dd></div>{% endif %}
+  </dl>
+
+  <h2>Descripción</h2>
+  <p class="prose">{{ claim.description|linebreaksbr }}</p>
+  <p class="note"><strong>Cómo se clasificó:</strong> {{ claim.classification_note }}</p>
+
+  {% if report_photos %}<h2>Fotos del propietario</h2>
+  <ul class="photos">{% for p in report_photos %}<li><a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Foto del daño {{ forloop.counter }}"></a></li>{% endfor %}</ul>{% endif %}
+  {% if solution_photos %}<h2>Evidencia de la solución</h2>
+  <ul class="photos">{% for p in solution_photos %}<li><a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Evidencia {{ forloop.counter }}"></a></li>{% endfor %}</ul>{% endif %}
+
+  <h2>Historial completo</h2>
+  <ol class="timeline">
+    {% for u in updates %}
+    <li><span class="dot"></span><div>
+      <strong>{{ u.get_status_display }}</strong>
+      <time>{{ u.created_at|date:"j M Y, g:i a" }} &middot; {{ u.author|default:"Propietario / sistema" }}{% if not u.visible_to_owner %} &middot; <em>nota interna</em>{% endif %}</time>
+      {% if u.comment %}<p>{{ u.comment }}</p>{% endif %}
+    </div></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<aside class="actions-col">
+  {% if can_take and not is_admin %}
+  <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="take">
+    <h2>Sin responsable</h2><p>Tome este caso para poder actualizarlo.</p>
+    <button class="btn" type="submit">Tomar este caso</button></form>
+  {% endif %}
+
+  {% if is_admin and claim.is_open and claim.status != "RESOLVED" %}
+  <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="assign">
+    <h2>{% if claim.assigned_to %}Reasignar{% else %}Asignar{% endif %} caso</h2>
+    {% include "claims/_field.html" with field=assign_form.engineer %}
+    {% include "claims/_field.html" with field=assign_form.comment %}
+    <button class="btn" type="submit">Guardar asignación</button></form>
+  {% endif %}
+
+  {% if can_choose_status %}
+  <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="action" value="status">
+    <h2>Actualizar estado</h2>
+    {% include "claims/_field.html" with field=status_form.status %}
+    {% include "claims/_field.html" with field=status_form.comment %}
+    <label class="check"><input type="checkbox" name="visible_to_owner" checked> {{ status_form.visible_to_owner.label }}</label>
+    {% include "claims/_field.html" with field=status_form.photos %}
+    <button class="btn" type="submit">Guardar cambio</button></form>
+  {% elif not can_take and claim.is_open %}
+  <p class="note">No hay cambios de estado disponibles para usted en este momento.</p>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

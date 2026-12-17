@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Consultar mi caso{% endblock %}
+{% block content %}
+<section class="auth-box">
+  <h1>Consultar mi caso</h1>
+  <p class="lead">Escriba el código que recibió al radicar su solicitud.</p>
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    {% include "claims/_field.html" with field=form.code %}
+    <button class="btn" type="submit">Consultar estado</button>
+    <p class="help center">¿No encuentra su código? Está en la pantalla que vio al enviar el reporte. Escríbalo completo, con los guiones.</p>
+  </form>
+</section>
+{% endblock %}

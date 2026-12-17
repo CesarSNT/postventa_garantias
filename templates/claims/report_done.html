@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Solicitud radicada{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Su solicitud quedó radicada</h1>
+  <p class="lead">Guarde este código. Con él puede ver el avance de la reparación cuando quiera.</p>
+  <div class="ticket" aria-label="Código de radicación">
+    <span class="ticket-label">Código de radicación</span>
+    <strong class="ticket-code" id="claim-code">{{ claim.code }}</strong>
+    <span class="ticket-meta">{{ claim.title }} &middot; {{ claim.apartment }}</span>
+    <div style="margin-top: 1rem;">
+      <button type="button" class="btn btn-quiet" onclick="navigator.clipboard.writeText('{{ claim.code }}'); this.textContent='¡Código copiado!';">
+        Copiar código
+      </button>
+    </div>
+  </div>
+  <ul class="next-steps">
+    <li>Su caso quedó clasificado con urgencia <strong>{{ claim.get_urgency_display|lower }}</strong>.</li>
+    <li>Un técnico lo atenderá antes del <strong>{{ claim.due_at|date:"j \d\e F, g:i a" }}</strong>.</li>
+    <li>Con su código puede ver el avance en cualquier momento, sin iniciar sesión.</li>
+  </ul>
+  {% if not claim.in_warranty %}
+    <p class="msg msg-warning">El plazo de garantía de esta categoría parece vencido. Postventa revisará su caso igualmente.</p>
+  {% endif %}
+  <p class="actions">
+    <a class="btn" href="{% url 'track_detail' claim.code %}">Ver el estado de mi caso</a>
+    <a class="btn btn-quiet" href="{% url 'report' %}">Reportar otro daño</a>
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Caso {{ claim.code }}{% endblock %}
+{% block content %}
+<section class="case">
+  <header class="case-head">
+    <div>
+      <p class="case-code">{{ claim.code }}</p>
+      <h1>{{ claim.title }}</h1>
+      <p class="muted">{{ claim.apartment }} &middot; {{ claim.category }}</p>
+    </div>
+    <span class="status status-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+  </header>
+
+  {% if steps %}
+  <ol class="stepper" aria-label="Progreso del caso">
+    {% for st in steps %}
+      <li class="step step-{{ st.state }}" {% if st.state == "current" %}aria-current="step"{% endif %}>
+        <span class="step-dot">{% if st.state == "done" %}&#10003;{% else %}{{ st.number }}{% endif %}</span>
+        <span class="step-label">{{ st.label }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  <p class="hint">{{ hint }}</p>
+
+  <dl class="facts">
+    <div><dt>Radicado</dt><dd>{{ claim.created_at|date:"j \d\e F \d\e Y, g:i a" }}</dd></div>
+    <div><dt>Responsable</dt><dd>{{ claim.assigned_to|default:"Aún sin asignar" }}</dd></div>
+    <div><dt>Respuesta estimada antes de</dt><dd>{{ claim.due_at|date:"j \d\e F, g:i a" }}</dd></div>
+  </dl>
+
+  <h2>Historial</h2>
+  <ol class="timeline">
+    {% for u in updates %}
+    <li>
+      <span class="dot"></span>
+      <div>
+        <strong>{{ u.get_status_display }}</strong>
+        <time>{{ u.created_at|date:"j M Y, g:i a" }}</time>
+        {% if u.comment %}<p>{{ u.comment }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% if rating %}
+    <p class="msg">Usted calificó este caso con {{ rating.score }}/5. Gracias.</p>
+  {% endif %}
+
+  {% if can_rate %}
+  <section class="form rate-box">
+    <h2>Su reparación fue marcada como terminada</h2>
+    <p>Califique la solución para cerrar el caso. Si el problema continúa, puede reabrirlo.</p>
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="rate">
+      <fieldset class="stars"><legend>{{ rating_form.score.label }}</legend>
+        <div class="radio-row">{% for radio in rating_form.score %}<label>{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div>
+        {% for e in rating_form.score.errors %}<small class="err">{{ e }}</small>{% endfor %}
+      </fieldset>
+      {% include "claims/_field.html" with field=rating_form.comment %}
+      <button class="btn" type="submit">Calificar y cerrar</button>
+    </form>
+    <form method="post" class="reopen">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+      <label for="reopen-comment">¿El problema continúa? Cuéntenos qué sucede.</label>
+      <textarea id="reopen-comment" name="comment" rows="2"></textarea>
+      <button class="btn btn-quiet" type="submit">El problema persiste, reabrir</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if solution_photos %}
+  <h2>Evidencia de la reparación</h2>
+  <ul class="photos">
+    {% for p in solution_photos %}<li><a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Evidencia de reparación {{ forloop.counter }}"></a></li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if photos %}
+  <h2>Fotos adjuntas</h2>
+  <ul class="photos">
+    {% for p in photos %}<li><a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Foto del daño {{ forloop.counter }}"></a></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

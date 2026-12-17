@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>¿Algo falló en su apartamento? Reporte el daño y siga la reparación con un código.</h1>
+  <p class="lead">Los casos se atienden según el riesgo real del daño, no por orden de llegada.</p>
+</section>
+
+<section class="choices">
+  <a class="choice" href="{% url 'report' %}">
+    <h2>Reportar un daño</h2>
+    <p>Describa el problema, adjunte fotos y reciba un código de radicación al instante.</p>
+    <span class="btn">Radicar solicitud</span>
+  </a>
+  <a class="choice" href="{% url 'track' %}">
+    <h2>Consultar mi caso</h2>
+    <p>Ingrese su código y vea quién lo atiende y en qué estado va la reparación.</p>
+    <span class="btn btn-quiet">Consultar estado</span>
+  </a>
+</section>
+
+<section class="info-card" aria-labelledby="como">
+  <h2 id="como">Cómo funciona</h2>
+  <ol class="how">
+    <li><span class="num">1</span><div><h3>Cuéntenos el daño</h3><p>Elija el tipo de problema, descríbalo y adjunte fotos si puede.</p></div></li>
+    <li><span class="num">2</span><div><h3>Reciba su código</h3><p>Se genera al instante. Guárdelo para ver el avance cuando quiera.</p></div></li>
+    <li><span class="num">3</span><div><h3>Siga la reparación</h3><p>Vea quién atiende su caso, en qué estado va, y califique al final.</p></div></li>
+  </ol>
+</section>
+
+<section class="info-card" aria-labelledby="tiempos">
+  <h2 id="tiempos">¿Cuánto tardan en responder?</h2>
+  <p class="muted">El sistema asigna una urgencia según el riesgo del daño. Esta es la primera respuesta que le prometemos:</p>
+  <ul class="time-list">
+    {% for label, time in response_times %}
+      <li><span class="badge badge-{% if label == 'Crítica' %}critical{% elif label == 'Alta' %}high{% elif label == 'Media' %}medium{% else %}low{% endif %}">{{ label }}</span><span>primera respuesta en <strong>{{ time }}</strong></span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<aside class="emergency" role="note">
+  <strong>Si hay peligro ahora mismo</strong> (olor fuerte a gas, chispas, inundación o grietas que crecen), salga del lugar y llame a la línea de emergencias <strong>123</strong>. Después repórtelo aquí.
+</aside>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Acceso del personal{% endblock %}
+{% block content %}
+<section class="auth-box">
+  <h1>Acceso del personal</h1>
+  <p class="lead">Ingrese sus credenciales para gestionar los casos de postventa.</p>
+  <form method="post" class="form">
+    {% csrf_token %}
+    {% if form.errors %}<div class="errorbox" role="alert">Usuario o contraseña incorrectos.</div>{% endif %}
+    {% include "claims/_field.html" with field=form.username %}
+    {% include "claims/_field.html" with field=form.password %}
+    <button class="btn" type="submit">Iniciar sesión</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Indicadores{% endblock %}
+{% block content %}
+<h1>Indicadores de postventa</h1>
+<p class="lead">Datos reales del sistema para evaluar tiempos de respuesta y trazabilidad.</p>
+<p><a class="btn btn-quiet btn-small" href="{% url 'export_csv' %}">Exportar a Excel (CSV)</a></p>
+
+<section class="kpis">
+  <div class="kpi"><span>Solicitudes</span><strong>{{ m.total }}</strong></div>
+  <div class="kpi"><span>Abiertas</span><strong>{{ m.open }}</strong></div>
+  <div class="kpi {% if m.overdue %}kpi-alert{% endif %}"><span>Sin respuesta a tiempo</span><strong>{{ m.overdue }}</strong></div>
+  <div class="kpi"><span>Respuesta promedio</span><strong>{% if m.avg_first_response_h is not None %}{{ m.avg_first_response_h }} h{% else %}-{% endif %}</strong></div>
+  <div class="kpi"><span>Atendidas dentro del plazo</span><strong>{% if m.on_time_pct is not None %}{{ m.on_time_pct }}%{% else %}-{% endif %}</strong></div>
+  <div class="kpi"><span>Tiempo promedio de reparación</span><strong>{% if m.avg_resolution_h is not None %}{{ m.avg_resolution_h }} h{% else %}-{% endif %}</strong></div>
+  <div class="kpi"><span>Calificación promedio</span><strong>{% if m.avg_rating %}{{ m.avg_rating }}/5{% else %}-{% endif %}</strong><small>{{ m.rating_count }} calificaciones</small></div>
+  <div class="kpi"><span>Trazabilidad (con historial)</span><strong>{% if m.traceability_pct is not None %}{{ m.traceability_pct }}%{% else %}-{% endif %}</strong></div>
+</section>
+
+<div class="two-col even">
+  <section><h2>Solicitudes por estado</h2>
+    <ul class="bars">{% for label, n, pct in m.by_status %}<li><span>{{ label }}</span><div class="bar"><i style="width:{{ pct }}%"></i></div><b>{{ n }}</b></li>{% endfor %}</ul></section>
+  <section><h2>Abiertas por urgencia</h2>
+    <ul class="bars">{% for label, n, pct in m.by_urgency %}<li><span>{{ label }}</span><div class="bar"><i style="width:{{ pct }}%"></i></div><b>{{ n }}</b></li>{% endfor %}</ul></section>
+</div>
+
+<h2>Fallas recurrentes por proyecto</h2>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Proyecto</th><th>Categoría</th><th>Casos</th></tr></thead>
+  <tbody>{% for r in m.recurring %}<tr><td>{{ r.apartment__tower__project__name }}</td><td>{{ r.category__name }}</td><td>{{ r.total }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="empty">Aún no hay categorías con 2 o más casos en un mismo proyecto.</td></tr>{% endfor %}</tbody>
+</table></div>
+
+<h2>Solicitudes por proyecto</h2>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Proyecto</th><th>Casos</th></tr></thead>
+  <tbody>{% for r in m.by_project %}<tr><td>{{ r.apartment__tower__project__name }}</td><td>{{ r.total }}</td></tr>
+  {% empty %}<tr><td colspan="2" class="empty">Sin datos todavía.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}
