@@ -9,7 +9,7 @@ from classification.constants import Urgency
 from classification.services import sla_hours
 
 from .models import Claim, ClaimPhoto, Status
-
+from properties.models import Owner
 
 def _human_time(hours):
     if hours < 24:
@@ -48,8 +48,22 @@ def progress_steps(claim):
     return steps
 
 
+def _owner_initial(user):
+    """A logged-in owner does not have to retype their data."""
+    if not user.is_authenticated or not user.is_owner:
+        return {}
+    owner = Owner.objects.filter(user=user).first()
+    if not owner:
+        return {}
+    initial = {"document_number": owner.document_number, "phone": owner.phone, "email": owner.email}
+    apartments = list(owner.apartments.select_related("tower")[:2])
+    if len(apartments) == 1:
+        initial.update(tower=apartments[0].tower_id, apartment_number=apartments[0].number)
+    return initial
+
 def report(request):
-    form = ClaimReportForm(request.POST or None, request.FILES or None)
+    form = ClaimReportForm(request.POST or None, request.FILES or None,
+                           initial=_owner_initial(request.user))
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         owner = data["owner"]

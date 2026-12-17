@@ -1,3 +1,4 @@
+from django.conf import settings  
 from django.db import models
 
 
@@ -32,6 +33,9 @@ class Owner(models.Model):
     document_number = models.CharField("Documento", max_length=20, unique=True)
     email = models.EmailField("Correo", blank=True)
     phone = models.CharField("Teléfono", max_length=20, blank=True)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                on_delete=models.SET_NULL, related_name="owner_profile",
+                                verbose_name="Cuenta de acceso")
 
     class Meta:
         ordering = ["full_name"]
@@ -39,8 +43,7 @@ class Owner(models.Model):
 
     def __str__(self):
         return f"{self.full_name} ({self.document_number})"
-
-
+    
 class Apartment(models.Model):
     tower = models.ForeignKey(Tower, on_delete=models.CASCADE, related_name="apartments")
     number = models.CharField("Apartamento", max_length=10)

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Mis casos{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <h1>Hola, {{ user.get_short_name|default:user.username }}</h1>
+  <p class="lead">{% if open_count %}Tiene {{ open_count }} caso{{ open_count|pluralize }} en curso.{% else %}No tiene casos abiertos en este momento.{% endif %}</p>
+
+  {% if not owner %}
+    <p class="msg msg-warning">Su cuenta aún no está vinculada a un propietario. Comuníquese con la constructora.</p>
+  {% endif %}
+
+  {% if to_rate %}
+    <div class="callout" role="status">
+      <strong>{{ to_rate|length }} caso{{ to_rate|length|pluralize }} reparado{{ to_rate|length|pluralize }} esperando su calificación.</strong>
+      Califique la solución para cerrarlo o reábralo si el problema continúa.
+    </div>
+  {% endif %}
+
+  <p class="actions top-actions"><a class="btn" href="{% url 'report' %}">Reportar un daño</a></p>
+
+  {% if claims %}
+    <ul class="case-list">
+      {% for c in claims %}
+        <li>
+          <a class="case-card" href="{% url 'track_detail' c.code %}">
+            <div class="case-card-top">
+              <span class="case-code">{{ c.code }}</span>
+              <span class="status status-{{ c.status|lower }}">{{ c.get_status_display }}</span>
+            </div>
+            <h2>{{ c.title }}</h2>
+            <p class="muted">{{ c.apartment }} &middot; {{ c.category }}</p>
+            <p class="case-card-meta">
+              Radicado el {{ c.created_at|date:"j \d\e F \d\e Y" }}
+              &middot; {% if c.assigned_to %}Atiende: {{ c.assigned_to }}{% else %}Sin asignar aún{% endif %}
+            </p>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif owner %}
+    <div class="empty">
+      <h2>Aún no ha reportado daños</h2>
+      <p class="muted">Cuando radique una solicitud con su cuenta, aparecerá aquí.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

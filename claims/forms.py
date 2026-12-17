@@ -35,6 +35,9 @@ def validate_photos(files):
         image_field.clean(f)
     return files
 
+def clean_document(value):
+    """Keep only letters and digits so '1.012.345-678' and '1012345678' match."""
+    return "".join(ch for ch in value if ch.isalnum())
 
 class ClaimReportForm(forms.Form):
     tower = forms.ModelChoiceField(
@@ -58,7 +61,7 @@ class ClaimReportForm(forms.Form):
                                help_text="Hasta 5 imágenes de máximo 5 MB cada una.")
 
     def clean_document_number(self):
-        return "".join(ch for ch in self.cleaned_data["document_number"] if ch.isalnum())
+        return clean_document(self.cleaned_data["document_number"])
 
     def clean_photos(self):
         return validate_photos(self.cleaned_data.get("photos") or [])
@@ -113,8 +116,8 @@ class AssignForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         from accounts.models import User
-        self.fields["engineer"].queryset = User.objects.filter(is_active=True).order_by(
-            "first_name", "username")
+        self.fields["engineer"].queryset = User.objects.filter(is_active=True).exclude(
+            role=User.Role.OWNER).order_by("first_name", "username")
 
 
 class RatingForm(forms.Form):

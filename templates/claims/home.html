@@ -16,6 +16,19 @@
     <p>Ingrese su código y vea quién lo atiende y en qué estado va la reparación.</p>
     <span class="btn btn-quiet">Consultar estado</span>
   </a>
+  {% if user.is_authenticated %}
+  <a class="choice" href="{% if user.is_owner %}{% url 'my_claims' %}{% else %}{% url 'panel' %}{% endif %}">
+    <h2>{% if user.is_owner %}Mis casos{% else %}Panel de casos{% endif %}</h2>
+    <p>{% if user.is_owner %}Vea todas sus solicitudes y su avance en un solo lugar.{% else %}Gestione la cola de casos de postventa.{% endif %}</p>
+    <span class="btn btn-quiet">Ir ahora</span>
+  </a>
+  {% else %}
+  <a class="choice" href="{% url 'login' %}">
+    <h2>Ingresar a mi cuenta</h2>
+    <p>Propietarios: vean todos sus casos juntos. ¿Aún sin cuenta? Créela en un minuto.</p>
+    <span class="btn btn-quiet">Iniciar sesión</span>
+  </a>
+  {% endif %}
 </section>
 
 <section class="info-card" aria-labelledby="como">

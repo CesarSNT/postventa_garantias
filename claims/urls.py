@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import staff_views, views
+from . import owner_views, staff_views, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -12,4 +12,5 @@ urlpatterns = [
     path("panel/caso/<str:code>/", staff_views.case_detail, name="case_detail"),
     path("panel/indicadores/", staff_views.dashboard, name="dashboard"),
     path("panel/exportar.csv", staff_views.export_csv, name="export_csv"),
+    path("mis-casos/", owner_views.my_claims, name="my_claims"),
 ]

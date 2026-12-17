@@ -18,7 +18,24 @@
       }
     });
   });
-
+  // 2b) Show / hide password buttons.
+  document.querySelectorAll("input[type=password]").forEach(function (input) {
+    var wrap = document.createElement("div");
+    wrap.className = "pw-wrap";
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pw-toggle";
+    btn.textContent = "Mostrar";
+    btn.setAttribute("aria-label", "Mostrar u ocultar la contraseña");
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Ocultar" : "Mostrar";
+    });
+    wrap.appendChild(btn);
+  });
   // 3) Photo picker: drag and drop, previews, and early validation (server still validates).
   var zone = document.querySelector("[data-dropzone]");
   if (!zone) { return; }

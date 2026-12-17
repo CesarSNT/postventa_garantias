@@ -3,13 +3,18 @@ from django.db import models
 
 
 class User(AbstractUser):
-    """Internal staff user. Owners do not log in: they use a tracking code."""
+    """Platform user. Staff (admin / engineer) manage cases; owners log in to see their own cases."""
 
     class Role(models.TextChoices):
         ADMIN = "ADMIN", "Administrador de postventa"
         ENGINEER = "ENGINEER", "Ingeniero / Técnico"
+        OWNER = "OWNER", "Propietario"
 
     role = models.CharField("Rol", max_length=10, choices=Role.choices, default=Role.ENGINEER)
+
+    @property
+    def is_owner(self):
+        return self.role == self.Role.OWNER
 
     @property
     def is_postventa_admin(self):

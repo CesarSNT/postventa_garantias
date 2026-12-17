@@ -1,7 +1,6 @@
 import csv
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Case, IntegerField, Q, Value, When
@@ -13,7 +12,7 @@ from classification.constants import Urgency
 from . import workflow
 from .forms import AssignForm, StatusForm
 from .models import Claim, Status
-from .permissions import admin_required
+from .permissions import admin_required, staff_required
 from .reports import build_metrics
 
 PAGE_SIZE = 20
@@ -26,7 +25,7 @@ def _weighted(qs):
         output_field=IntegerField()))
 
 
-@login_required
+@staff_required
 def queue(request):
     qs = Claim.objects.select_related("apartment__tower__project", "category", "assigned_to")
     user = request.user
@@ -62,7 +61,7 @@ def queue(request):
         "mine": request.GET.get("mios") == "1", "unassigned": request.GET.get("sin_asignar") == "1"})
 
 
-@login_required
+@staff_required
 def case_detail(request, code):
     claim = get_object_or_404(
         Claim.objects.select_related("apartment__tower__project", "category", "owner", "assigned_to"),
